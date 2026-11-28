@@ -103,7 +103,19 @@ body.title #app{visibility:hidden}
 label.nm{display:block;font-size:13px;font-weight:800;color:#fff;margin:0 4px 4px;text-shadow:1px 1px 0 #6b3a22,-1px 1px 0 #6b3a22}
 input{width:100%;font:800 16px "M PLUS Rounded 1c",sans-serif;padding:11px 14px;border-radius:14px;border:3px solid #fff;background:rgba(255,250,240,.95);color:var(--ink);-webkit-user-select:text;user-select:text;box-shadow:0 3px 0 rgba(107,58,34,.4)}
 input:focus-visible,button:focus-visible{outline:3px solid #62b8ff;outline-offset:2px}
-.how{width:100%;padding:12px 14px;font-size:14px;line-height:1.6;display:none}
+.how{font-size:14px;line-height:1.65}
+.ctl.tctl{gap:8px;margin-bottom:2px}
+.nmw{display:flex;align-items:center;gap:8px;background:rgba(48,26,20,.62);border:2px solid rgba(255,255,255,.4);border-radius:14px;padding:4px 4px 4px 12px}
+.nmw label.nm{margin:0;white-space:nowrap;font-size:13px}
+.nmw input{padding:7px 12px;border-width:2px;font-size:16px;box-shadow:none;border-radius:10px}
+.tctl .btn{min-height:50px}.tctl .btn.sub{min-height:40px;font-size:15px}
+.modal{position:absolute;inset:0;z-index:8;display:none;place-items:center;padding:18px;background:rgba(30,15,8,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.modal.on{display:grid}
+.mbox{position:relative;width:100%;max-height:100%;overflow:auto;padding:16px 14px 14px;animation:pop .3s cubic-bezier(.3,1.5,.6,1)}
+.mbox h2{font:400 16px "DotGothic16",monospace;color:#ffe48a;margin:0 0 8px;text-align:center;letter-spacing:.1em}
+.msec{display:none}.msec.on{display:block}
+.mbox .rk ol{max-height:420px}
+.mx{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;font-size:22px;line-height:1;cursor:pointer}
 .how.on,.tk.on{display:block}
 .tk{display:none}
 .ctl label.nm{margin-top:0}
@@ -156,13 +168,11 @@ input:focus-visible,button:focus-visible{outline:3px solid #62b8ff;outline-offse
   <div class="col tcol"><div class="thead">
     <h1 class="logo"><span class="l1">うさこの<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 12c-6 0-10 3-10 6 0 7 6 16 9 20 1 1 1 1 2 0 3-4 9-13 9-20 0-3-4-6-10-6z" fill="#ff8a1f" stroke="#6b3a22" stroke-width="2.5"/><path d="M15 20h4M22 25h4M17 30h3" stroke="#c45a0c" stroke-width="2" stroke-linecap="round"/><path d="M20 13c-2-5-6-8-9-8 1 4 4 7 9 8zm0 0c0-5 1-9 4-11 1 4 0 8-4 11zm0 0c3-3 7-4 10-3-2 3-6 4-10 3z" fill="#5cb043" stroke="#2f6a22" stroke-width="2"/></svg></span><span class="l2"><span>ぷ</span><span>に</span><span>ぷ</span><span>に</span><span>パ</span><span>レ</span><span>ー</span><span>ド</span></span></h1>
     <div class="ribbon"><small>STAGE 1</small>もみじ横丁の秋まつり</div></div>
-    <div class="ctl">
-    <div class="nmw"><label class="nm" for="nick">ニックネーム（ランキングに表示）</label>
-    <input id="nick" maxlength="10" placeholder="なまえを入れてね" autocomplete="off"></div>
-    <button class="btn" id="startBtn">スタート！<small>60秒でハイスコアをめざそう</small></button>
+    <div class="ctl tctl">
+    <div class="nmw"><label class="nm" for="nick">なまえ</label><input id="nick" maxlength="10" placeholder="ランキング用のなまえ" autocomplete="off"></div>
+    <button class="btn" id="startBtn">スタート！</button>
     <div class="row2"><button class="btn sub" id="howBtn">あそびかた</button><button class="btn sub" id="rkBtn">ランキング</button></div>
-    <div class="pn how" id="how"><div class="parade" id="parade"></div>となりのピースと<b>スワイプで入れかえ</b>て、同じものを3つそろえると消えるよ。<br><b>4つ</b>そろえると一列を消す<b>ビーム</b>、<b>5つ</b>でその種類をぜんぶ消す<b>にじ玉</b>ができるよ。<br>続けて消すと<b>コンボ</b>でスコアアップ。ゲージがたまると<b>フィーバー</b>でスコア2倍！</div>
-    <div class="pn box rk tk" id="rkBox"><h2>HIGH SCORE</h2><ol class="rkList"></ol><p class="note rkNote">読み込み中…</p></div>
+    
   </div></div>
 </div>
 
@@ -178,10 +188,13 @@ input:focus-visible,button:focus-visible{outline:3px solid #62b8ff;outline-offse
     <div class="ctl">
       <button class="btn" id="againBtn">もう一回！</button>
       <div class="row3"><button class="btn sub" id="copyBtn">スコアをコピー</button><button class="btn sub" id="rkBtn2">ランキング</button><button class="btn sub" id="titleBtn">タイトルへ</button></div>
-      <div class="pn box rk tk" id="rkBox2"><h2>HIGH SCORE</h2><ol class="rkList"></ol><p class="note rkNote"></p></div>
     </div>
   </div>
 </div>
+<div class="modal" id="modal" aria-hidden="true"><div class="pn mbox" role="dialog" aria-modal="true"><button class="mx" id="mClose" aria-label="とじる">×</button>
+  <div class="msec rk" id="mRank"><h2>HIGH SCORE</h2><ol class="rkList"></ol><p class="note rkNote">読み込み中…</p></div>
+  <div class="msec how" id="mHow"><h2>あそびかた</h2><div class="parade" id="parade"></div>となりのピースと<b>スワイプで入れかえ</b>て、同じものを3つそろえると消えるよ。<br><b>4つ</b>そろえると一列を消す<b>ビーム</b>、<b>5つ</b>でその種類をぜんぶ消す<b>にじ玉</b>ができるよ。<br>続けて消すと<b>コンボ</b>でスコアアップ。ゲージがたまると<b>フィーバー</b>でスコア2倍！</div>
+</div></div>
 <div id="cutin"><img alt=""><span></span></div>
 <div id="toast"></div></div>
 
@@ -430,7 +443,7 @@ setMute(muted);
 $('snd').onclick=()=>{ac();setMute(!muted)};
 
 /* ---------- 進行 ---------- */
-function start(){
+function start(){closeModal();
   ac();const nk=$('nick').value.trim().slice(0,10);store.set('puniNick',nk);
   score=0;shown=0;timeLeft=DUR;combo=0;maxCombo=0;cleared=0;fever=0;gauge=0;parts=[];sel=null;hint=null;idle=0;lastTick=11;
   document.body.classList.remove('fever');$('fbar').classList.remove('on');
@@ -445,8 +458,12 @@ function finish(){
   $('rNew').innerHTML=isNew&&score>0?'<span class="new">自己ベスト更新！</span>':'';
   submit(score);
 }
-$('startBtn').onclick=start;$('howBtn').onclick=()=>{$('how').classList.toggle('on');$('rkBox').classList.remove('on')};$('rkBtn2').onclick=()=>$('rkBox2').classList.toggle('on');$('rkBtn').onclick=()=>{$('rkBox').classList.toggle('on');$('how').classList.remove('on')};$('againBtn').onclick=start;
-$('titleBtn').onclick=()=>{JNG.pause();setTimeout(()=>titleMusic(true),0);$('ovEnd').classList.remove('show');$('ovStart').classList.add('show');document.body.classList.add('title');state='title';timeLeft=DUR};
+$('startBtn').onclick=start;
+function openModal(w){$('mRank').classList.toggle('on',w==='rank');$('mHow').classList.toggle('on',w==='how');$('modal').classList.add('on');$('modal').setAttribute('aria-hidden','false');}
+function closeModal(){$('modal').classList.remove('on');$('modal').setAttribute('aria-hidden','true');}
+$('howBtn').onclick=()=>openModal('how');$('rkBtn').onclick=()=>openModal('rank');$('rkBtn2').onclick=()=>openModal('rank');
+$('againBtn').onclick=start;$('mClose').onclick=closeModal;$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+$('titleBtn').onclick=()=>{closeModal();JNG.pause();setTimeout(()=>titleMusic(true),0);$('ovEnd').classList.remove('show');$('ovStart').classList.add('show');document.body.classList.add('title');state='title';timeLeft=DUR};
 $('copyBtn').onclick=async()=>{const t=`「うさこのぷにぷにパレード」で ${score.toLocaleString()}点！最大${maxCombo}コンボ。きみは超えられる？`;
   const url=(!window.claude&&/^https?:$/.test(location.protocol))?location.href.split('#')[0]:'';
   if(url&&navigator.share){try{await navigator.share({text:t,url});return}catch(e){if(e&&e.name==='AbortError')return}}
