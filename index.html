@@ -193,7 +193,7 @@ input:focus-visible,button:focus-visible{outline:3px solid #62b8ff;outline-offse
 </div>
 <div class="modal" id="modal" aria-hidden="true"><div class="pn mbox" role="dialog" aria-modal="true"><button class="mx" id="mClose" aria-label="とじる">×</button>
   <div class="msec rk" id="mRank"><h2>HIGH SCORE</h2><ol class="rkList"></ol><p class="note rkNote">読み込み中…</p></div>
-  <div class="msec how" id="mHow"><h2>あそびかた</h2><div class="parade" id="parade"></div>となりのピースと<b>スワイプで入れかえ</b>て、同じものを3つそろえると消えるよ。<br><b>4つ</b>そろえると一列を消す<b>ビーム</b>、<b>5つ</b>でその種類をぜんぶ消す<b>にじ玉</b>ができるよ。<br>続けて消すと<b>コンボ</b>でスコアアップ。ゲージがたまると<b>フィーバー</b>でスコア2倍！</div>
+  <div class="msec how" id="mHow"><h2>あそびかた</h2><div class="parade" id="parade"></div>となりのピースと<b>スワイプで入れかえ</b>て、同じものを3つそろえると消えるよ。<br><b>4つ</b>そろえると一列を消す<b>ビーム</b>、<b>5つ</b>でその種類をぜんぶ消す<b>にじ玉</b>ができるよ。<br>同じ種類を<b>10こ</b>消すごとに<b>ボーナス500点</b>！そろわなくてもピースは入れかわったままだよ。<br>続けて消すと<b>コンボ</b>でスコアアップ。ゲージがたまると<b>フィーバー</b>でスコア2倍！</div>
 </div></div>
 <div id="cutin"><img alt=""><span></span></div>
 <div id="toast"></div></div>
@@ -202,12 +202,13 @@ input:focus-visible,button:focus-visible{outline:3px solid #62b8ff;outline-offse
 {
 const N=7,T=5,DUR=60,CLR=0.26;
 const COL=[{b:'#f0c48e',d:'#b0703a',l:'#fff2dc'},{b:'#9fbdf0',d:'#5574b5',l:'#eaf2ff'},{b:'#ffd84d',d:'#e39a0c',l:'#fff6c4'},{b:'#f3964a',d:'#c45a16',l:'#ffd9b0'},{b:'#ffbfd6',d:'#df6b98',l:'#fff1f6'}];
+const TNAME=['ハムスター','ねこ','ひよこ','いぬ','うさぎ'];
 const PRAISE=['','','ナイス！','すごい！','かんぺき！','さいきょう！！','神ってる！！！'];
 const $=id=>document.getElementById(id);
 const cv=$('cv'),g=cv.getContext('2d');
 let W=0,CELL=0,DPR=1,SP=[];
 let grid=[],phase='idle',state='title',score=0,shown=0,timeLeft=DUR,combo=0,maxCombo=0,cleared=0;
-let fever=0,gauge=0,swapA=null,swapB=null,kill=null,make=[],clearT=0,idle=0,hint=null,sel=null;
+let tcnt=[0,0,0,0,0],fever=0,gauge=0,swapA=null,swapB=null,kill=null,make=[],clearT=0,idle=0,hint=null,sel=null;
 let parts=[],banner=null,shake=0,flash=0,countT=0,endT=0,now=0,lastTick=11;
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 const rnd=n=>Math.floor(Math.random()*n);
@@ -356,6 +357,10 @@ function doClear(runs,extra){
   const gain=Math.round((n*10+specials*50+make.length*30)*mult);
   score+=gain;cleared+=n;
   if(n)fx({k:'txt',x:sx/n,y:sy/n,s:'+'+gain,life:.9,max:.9,col:fever>0?'#ff3f8e':'#fff'});
+  {const before=tcnt.slice();for(const[r,c]of kill.values()){const p=grid[r][c];if(p.sp!==3)tcnt[p.t]++;}
+    let k=0;for(let t=0;t<T;t++){const b=Math.floor(tcnt[t]/10)-Math.floor(before[t]/10);for(let i=0;i<b;i++){score+=500;
+      fx({k:'txt',x:3,y:1.2+k*.9,s:TNAME[t]+' BONUS +500',life:1.6,max:1.6,col:'#ffe14d',fs:.42});k++;}}
+    if(k){setTimeout(()=>sfx('bonus'),120);mas('joy',pick(['ボーナスだ〜！','10こ達成！']),1.3,'hop');}}
   if(fever<=0){gauge=Math.min(1,gauge+n/42);if(gauge>=1){fever=8;gauge=1;document.body.classList.add('fever');$('fbar').classList.add('on');say('フィーバー！！','#ff3f8e','スコア2倍');sfx('fever');mas('fun','フィーバーだ〜！',2,'hop');cutin('ci_jump.jpg','フィーバー！！');BGM.playbackRate=1.08;}}
   if(combo>=1){say((combo+1)+' コンボ！','#ff7a00',PRAISE[Math.min(combo+1,6)]);if(combo>=2)shake=Math.max(shake,4+combo*2);
     if(combo+1>=5)cutin('ci_shy.jpg',(combo+1)+'コンボ！');
@@ -386,7 +391,7 @@ function afterSwap(){
     else{const rb=pa.sp===3?pa:pb,o=pa.sp===3?pb:pa;rb.target=o.t;}
     const pos=pa.sp===3?swapA:swapB;say('にじ玉！','#7448e0');doClear([],[pos,pa.sp===3&&pb.sp===3?swapB:pos]);return;}
   const runs=findRuns();
-  if(!runs.length){sw(swapA[0],swapA[1],swapB[0],swapB[1]);grid[swapA[0]][swapA[1]].lin=true;grid[swapB[0]][swapB[1]].lin=true;phase='unswap';sfx('no');mas('confused',pick(['あれれ？','そろわないよ〜']),1,'shake');return;}
+  if(!runs.length){phase='idle';if(!findMove())shuffle();return;}
   doClear(runs,[]);
 }
 
@@ -425,6 +430,7 @@ function sfx(k,n){if(!AC)return;
   else if(k==='make'){[0,4,7,12,16].forEach((s,i)=>tone(784*Math.pow(2,s/12),.16,'square',.22,i*.045));noise(.35,.35,.05,5000,10000,'highpass');}
   else if(k==='boom'){noise(.6,1,0,2400,90,'lowpass',.7);tone(160,.55,'sine',1,0,.22);tone(65,.7,'sine',.8);noise(.09,.7,0,3500,null,'highpass');tone(1400,.35,'sawtooth',.12,.02,.3);}
   else if(k==='fever'){[0,4,7,12,16,19,24].forEach((s,i)=>tone(523*Math.pow(2,s/12),.18,'square',.28,i*.06));[0,4,7].forEach(s=>tone(262*Math.pow(2,s/12),.9,'sawtooth',.16,.42));noise(.9,.5,0,800,9000,'bandpass',.6);}
+  else if(k==='bonus'){[0,7,12,19,24].forEach((s,i)=>tone(659*Math.pow(2,s/12),.16,'square',.24,i*.05));tone(1318,.5,'triangle',.3,.25);noise(.4,.35,.1,5000,11000,'highpass');}
   else if(k==='tick'){tone(1500,.07,'square',.3);tone(750,.07,'triangle',.25);}
   else if(k==='count'){if(n){tone(1046,.55,'square',.35);tone(523,.55,'triangle',.4);noise(.4,.4,0,3000,9000,'highpass');}else tone(660,.2,'square',.38);}
 }
@@ -447,7 +453,7 @@ const RES=['res1','res2','res3','res4','res5','res6'];let resNext=RES[rnd(RES.le
 function pickRes(){let r;do{r=RES[rnd(RES.length)]}while(r===resLast&&RES.length>1);resNext=r;const im=new Image();im.src='assets/'+r+'.jpg';}
 function start(){closeModal();pickRes();if(!db)myId=null;
   ac();const nk=$('nick').value.trim().slice(0,10);store.set('puniNick',nk);
-  score=0;shown=0;timeLeft=DUR;combo=0;maxCombo=0;cleared=0;fever=0;gauge=0;parts=[];sel=null;hint=null;idle=0;lastTick=11;
+  tcnt=[0,0,0,0,0];score=0;shown=0;timeLeft=DUR;combo=0;maxCombo=0;cleared=0;fever=0;gauge=0;parts=[];sel=null;hint=null;idle=0;lastTick=11;
   document.body.classList.remove('fever');$('fbar').classList.remove('on');
   newBoard();phase='fall';state='count';countT=3.4;lastNew=false;mas('normal','いくよ〜！',2.4,'hop');
   $('ovStart').classList.remove('show');$('ovEnd').classList.remove('show');document.body.classList.remove('title');bgm(true);
@@ -568,7 +574,7 @@ function draw(){
     else if(p.k==='beam'){g.globalAlpha=t;const th=CELL*(.4+.5*(1-t));g.fillStyle='#fff';g.shadowColor='#ffe066';g.shadowBlur=24;
       if(p.d==='h')g.fillRect(0,(p.r+.5)*CELL-th/2,W,th);else g.fillRect((p.c+.5)*CELL-th/2,0,th,W);g.shadowBlur=0;}
     else if(p.k==='zap'){g.globalAlpha=t;g.strokeStyle=`hsl(${(now*400+p.r2*40+p.c2*30)%360} 95% 65%)`;g.lineWidth=4;g.beginPath();g.moveTo((p.c+.5)*CELL,(p.r+.5)*CELL);g.lineTo((p.c2+.5)*CELL,(p.r2+.5)*CELL);g.stroke();}
-    else if(p.k==='txt'){g.globalAlpha=Math.min(1,t*2);const y=(p.y+.5)*CELL-(1-t)*CELL*.8;g.font=`400 ${CELL*.5}px "Mochiy Pop One",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=5;g.strokeStyle='#4a2a1a';g.strokeText(p.s,(p.x+.5)*CELL,y);g.fillStyle=p.col;g.fillText(p.s,(p.x+.5)*CELL,y);}}
+    else if(p.k==='txt'){g.globalAlpha=Math.min(1,t*2);const y=(p.y+.5)*CELL-(1-t)*CELL*.8;g.font=`400 ${CELL*(p.fs||.5)}px "Mochiy Pop One",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=5;g.strokeStyle='#4a2a1a';g.strokeText(p.s,(p.x+.5)*CELL,y);g.fillStyle=p.col;g.fillText(p.s,(p.x+.5)*CELL,y);}}
   g.globalAlpha=1;
   if(flash>0){g.fillStyle=`rgba(255,255,255,${flash})`;g.fillRect(-20,-20,W+40,W+40);}
   if(banner){const t=banner.t,k=t<.15?t/.15*1.25:(t<.25?1.25-(t-.15)*2.5:1),a=t>.8?1-(t-.8)/.3:1;
